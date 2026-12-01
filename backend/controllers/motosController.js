@@ -18,7 +18,7 @@ const obtenerMotos = async (req, res) => {
 
 // Crear una nueva moto
 const crearMoto = async (req, res) => {
-  const { cliente_id, marca, modelo, placa, anio, numero_motor } = req.body;
+  const { cliente_id, marca, modelo, placa, anio, numero_motor, kilometraje, nivel_gasolina } = req.body;
   
   if (!cliente_id || !marca || !modelo) {
     return res.status(400).json({ error: 'Cliente, marca y modelo son obligatorios' });
@@ -26,8 +26,8 @@ const crearMoto = async (req, res) => {
 
   try {
     await db.query(
-      'INSERT INTO motos (cliente_id, marca, modelo, placa, anio, numero_motor) VALUES (?, ?, ?, ?, ?, ?)',
-      [cliente_id, marca, modelo, placa, anio, numero_motor]
+      'INSERT INTO motos (cliente_id, marca, modelo, placa, anio, numero_motor, kilometraje, nivel_gasolina) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [cliente_id, marca, modelo, placa, anio, numero_motor, kilometraje || 0, nivel_gasolina || 'No especificado']
     );
     res.status(201).json({ mensaje: 'Moto registrada exitosamente' });
   } catch (error) {
@@ -38,12 +38,12 @@ const crearMoto = async (req, res) => {
 // Actualizar moto
 const actualizarMoto = async (req, res) => {
   const { id } = req.params;
-  const { cliente_id, marca, modelo, placa, anio, numero_motor } = req.body;
+  const { cliente_id, marca, modelo, placa, anio, numero_motor, kilometraje, nivel_gasolina } = req.body;
 
   try {
     await db.query(
-      'UPDATE motos SET cliente_id=?, marca=?, modelo=?, placa=?, anio=?, numero_motor=? WHERE id=?',
-      [cliente_id, marca, modelo, placa, anio, numero_motor, id]
+      'UPDATE motos SET cliente_id=?, marca=?, modelo=?, placa=?, anio=?, numero_motor=?, kilometraje=?, nivel_gasolina=? WHERE id=?',
+      [cliente_id, marca, modelo, placa, anio, numero_motor, kilometraje, nivel_gasolina, id]
     );
     res.json({ mensaje: 'Moto actualizada' });
   } catch (error) {

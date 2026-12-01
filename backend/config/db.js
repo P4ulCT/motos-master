@@ -8,9 +8,10 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME,
   waitForConnections: true,
   connectionLimit: 10,
+  timezone: '-05:00', // Forzar hora de Ecuador
+  dateStrings: true   // <-- EL TRUCO MAESTRO: Devuelve las fechas como texto (string) y no como objetos Date
 });
 
-// Convertimos el pool para usar promesas (async/await)
 const promisePool = pool.promise();
 
 module.exports = promisePool;

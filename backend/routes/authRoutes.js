@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const { login } = require('../controllers/authController');
+const { login, cambiarPassword } = require('../controllers/authController');
 
-// Ruta POST para /api/login
 router.post('/login', login);
+router.put('/cambiar-password', cambiarPassword);
 
 module.exports = router;

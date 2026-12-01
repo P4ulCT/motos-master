@@ -1,10 +1,15 @@
 <template>
   <div class="login-container">
     <el-card class="login-card">
-      <h2 style="text-align: center;">Motos Master 🏍️</h2>
+      
+      <!-- LOGO AQUÍ -->
+      <div style="text-align: center; margin-bottom: 20px;">
+        <img :src="logoMotos" alt="Motos Master Logo" style="width: 200px; max-height: 120px; object-fit: contain;">
+      </div>
+
       <p style="text-align: center; color: gray; margin-bottom: 20px;">Iniciar Sesión</p>
       
-      <el-form :model="form" label-position="top">
+      <el-form :model="form" label-position="top" @keyup.enter="hacerLogin">
         <el-form-item label="Usuario">
           <el-input v-model="form.usuario" placeholder="Ingrese su usuario"></el-input>
         </el-form-item>
@@ -23,6 +28,9 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import axios from 'axios'
 
+// IMPORTAMOS EL LOGO (Verifica si tu archivo termina en .jpg o .jpeg)
+import logoMotos from '../assets/logo.jpeg' 
+
 const router = useRouter()
 const form = ref({
   usuario: '',
@@ -33,13 +41,8 @@ const hacerLogin = async () => {
   try {
     const respuesta = await axios.post('http://localhost:3000/api/login', form.value)
     
-    // Si el login es exitoso:
     ElMessage.success('Bienvenido ' + respuesta.data.usuario.nombre)
-    
-    // Guardamos los datos del usuario en el navegador
     localStorage.setItem('usuario', JSON.stringify(respuesta.data.usuario))
-    
-    // Redirigimos a la pantalla de clientes
     router.push('/clientes')
 
   } catch (error) {
@@ -54,8 +57,11 @@ const hacerLogin = async () => {
   justify-content: center;
   align-items: center;
   height: 100vh;
+  background-color: #f0f2f5; /* Un fondo gris claro */
 }
 .login-card {
   width: 400px;
+  padding: 20px;
+  border-radius: 12px;
 }
 </style>

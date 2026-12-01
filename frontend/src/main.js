@@ -6,9 +6,13 @@ import router from './router'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 
+// --- IMPORTAR IDIOMA ESPAÑOL ---
+import es from 'element-plus/es/locale/lang/es'
+
 const app = createApp(App)
 
 app.use(router)
-app.use(ElementPlus) // <-- Activamos Element Plus
+// --- CONFIGURAR ELEMENT PLUS EN ESPAÑOL ---
+app.use(ElementPlus, { locale: es }) 
 
 app.mount('#app')

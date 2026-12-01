@@ -4,27 +4,38 @@
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <h2>Control de Inventario</h2>
         <div>
-          <el-button type="success" @click="$router.push('/citas')">Ir a Citas</el-button>
           <el-button type="primary" @click="abrirModalNuevo">Nuevo Insumo</el-button>
         </div>
       </div>
 
-      <el-table :data="insumos" style="width: 100%" v-loading="cargando">
+      <!-- Filtro por Categoría DINÁMICO -->
+      <div style="margin-bottom: 20px;">
+        <el-select v-model="filtroCategoria" placeholder="Filtrar por Categoría" clearable style="width: 250px;">
+          <!-- Aquí se generan las categorías dinámicamente -->
+          <el-option v-for="cat in categoriasDisponibles" :key="cat" :label="cat" :value="cat"></el-option>
+        </el-select>
+      </div>
+
+      <el-table :data="insumosFiltrados" style="width: 100%" v-loading="cargando">
         <el-table-column prop="id" label="ID" width="60"></el-table-column>
         <el-table-column prop="nombre" label="Insumo"></el-table-column>
+        <el-table-column prop="categoria" label="Categoría"></el-table-column>
         <el-table-column prop="descripcion" label="Descripción"></el-table-column>
         <el-table-column label="Stock" width="150">
           <template #default="scope">
-            <!-- Si la cantidad es menor al stock mínimo, se pone rojo -->
             <el-tag :type="scope.row.cantidad <= scope.row.stock_minimo ? 'danger' : 'success'">
               {{ scope.row.cantidad }} unds. (Mín: {{ scope.row.stock_minimo }})
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="precio" label="Precio ($)"></el-table-column>
-        <el-table-column label="Acciones" width="150">
+        <el-table-column label="Precio" width="100">
           <template #default="scope">
-            <el-button size="small" type="warning" @click="abrirModalEditar(scope.row)">Editar</el-button>
+            $ {{ scope.row.precio }}
+          </template>
+        </el-table-column>
+        <el-table-column label="Acciones" width="200" align="center">
+          <template #default="scope">
+            <el-button size="small" type="warning" @click="abrirModalEditar(scope.row)" style="margin-right: 8px;">Editar</el-button>
             <el-button size="small" type="danger" @click="eliminarInsumo(scope.row.id)">Eliminar</el-button>
           </template>
         </el-table-column>
@@ -37,6 +48,21 @@
         <el-form-item label="Nombre del Insumo">
           <el-input v-model="formulario.nombre" placeholder="Ej: Aceite 20W-50"></el-input>
         </el-form-item>
+        
+        <el-form-item label="Categoría">
+          <!-- Al usar allow-create, el usuario puede escribir una nueva categoría y dar Enter -->
+          <el-select 
+            v-model="formulario.categoria" 
+            placeholder="Seleccione o escriba una nueva" 
+            filterable 
+            allow-create 
+            default-first-option
+            style="width: 100%">
+            <!-- El desplegable se llena con las categorías existentes -->
+            <el-option v-for="cat in categoriasDisponibles" :key="cat" :label="cat" :value="cat"></el-option>
+          </el-select>
+        </el-form-item>
+
         <el-form-item label="Descripción">
           <el-input v-model="formulario.descripcion" placeholder="Ej: Aceite para motor de 4 tiempos"></el-input>
         </el-form-item>
@@ -46,8 +72,11 @@
         <el-form-item label="Stock Mínimo (Alerta)">
           <el-input v-model="formulario.stock_minimo" type="number" placeholder="Ej: 3"></el-input>
         </el-form-item>
+        
         <el-form-item label="Precio Unitario">
-          <el-input v-model="formulario.precio" type="number" step="0.01" placeholder="Ej: 15.50"></el-input>
+          <el-input v-model="formulario.precio" type="number" step="0.01" placeholder="Ej: 15.50">
+            <template #prepend>$</template>
+          </el-input>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -59,7 +88,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -69,13 +98,29 @@ const modalVisible = ref(false)
 const esEdicion = ref(false)
 const guardando = ref(false)
 const idEdicion = ref(null)
+const filtroCategoria = ref('')
 
 const formulario = ref({
   nombre: '',
   descripcion: '',
   cantidad: 0,
   stock_minimo: 5,
-  precio: 0
+  precio: 0,
+  categoria: 'General'
+})
+
+// MAGIA: Extrae las categorías únicas de los insumos que ya tienes en la BD
+const categoriasDisponibles = computed(() => {
+  // Usamos un Set para evitar duplicados (si hay 3 aceites, solo muestra "Aceites" una vez)
+  const categorias = new Set(insumos.value.map(i => i.categoria))
+  // Siempre agregamos "General" por si acaso
+  categorias.add('General')
+  return Array.from(categorias).sort()
+})
+
+const insumosFiltrados = computed(() => {
+  if (!filtroCategoria.value) return insumos.value
+  return insumos.value.filter(i => i.categoria === filtroCategoria.value)
 })
 
 const cargarInsumos = async () => {
@@ -92,7 +137,7 @@ const cargarInsumos = async () => {
 
 const abrirModalNuevo = () => {
   esEdicion.value = false
-  formulario.value = { nombre: '', descripcion: '', cantidad: 0, stock_minimo: 5, precio: 0 }
+  formulario.value = { nombre: '', descripcion: '', cantidad: 0, stock_minimo: 5, precio: 0, categoria: 'General' }
   modalVisible.value = true
 }
 
@@ -104,7 +149,8 @@ const abrirModalEditar = (insumo) => {
     descripcion: insumo.descripcion, 
     cantidad: insumo.cantidad,
     stock_minimo: insumo.stock_minimo,
-    precio: insumo.precio
+    precio: insumo.precio,
+    categoria: insumo.categoria || 'General'
   }
   modalVisible.value = true
 }
@@ -124,7 +170,7 @@ const guardarInsumo = async () => {
       ElMessage.success('Insumo registrado')
     }
     modalVisible.value = false
-    cargarInsumos()
+    cargarInsumos() // Al recargar, la nueva categoría aparecerá en el selector
   } catch (error) {
     ElMessage.error('Error al guardar el insumo')
   } finally {

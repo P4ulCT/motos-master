@@ -29,9 +29,19 @@ const router = createRouter({
           component: () => import('../views/CitasView.vue')
         },
         {
+          path: 'servicios',
+          name: 'servicios',
+          component: () => import('../views/ServiciosView.vue')
+        },
+        {
           path: 'inventario',
           name: 'inventario',
           component: () => import('../views/InventarioView.vue')
+        },
+        {
+          path: 'catalogo',
+          name: 'catalogo',
+          component: () => import('../views/CatalogoView.vue')
         }
       ]
     }
